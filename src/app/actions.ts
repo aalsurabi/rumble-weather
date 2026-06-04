@@ -157,8 +157,6 @@ function toDailySummary(records: WeatherRecord[], timeZone: string): DailyForeca
   return Array.from(grouped.entries()).map(([date, dayRecords]) => {
     let minTemp: number | null = null;
     let maxTemp: number | null = null;
-    let fallbackRecord: WeatherRecord | null = null;
-    let noonRecord: WeatherRecord | null = null;
 
     dayRecords.forEach((record) => {
       const temp = record.temperature ?? null;
@@ -166,16 +164,13 @@ function toDailySummary(records: WeatherRecord[], timeZone: string): DailyForeca
         minTemp = minTemp === null ? temp : Math.min(minTemp, temp);
         maxTemp = maxTemp === null ? temp : Math.max(maxTemp, temp);
       }
-
-      if (!fallbackRecord && (record.icon || record.condition)) {
-        fallbackRecord = record;
-      }
-
-      if (!noonRecord && formatHourInTimeZone(new Date(record.timestamp), timeZone) === 12) {
-        noonRecord = record;
-      }
     });
 
+    const noonRecord =
+      dayRecords.find(
+        (r) => formatHourInTimeZone(new Date(r.timestamp), timeZone) === 12,
+      ) ?? null;
+    const fallbackRecord = dayRecords.find((r) => r.icon || r.condition) ?? null;
     const displayRecord = noonRecord ?? fallbackRecord;
 
     return {

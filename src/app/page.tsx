@@ -20,6 +20,7 @@ type WeatherResult = {
     relative_humidity?: number;
     wind_speed?: number;
     condition?: string;
+    icon?: string;
     timestamp?: string;
   } | null;
   hourly: {
